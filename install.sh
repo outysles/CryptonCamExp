@@ -34,7 +34,7 @@ grep -q "qt-become-root" /root/.config/vlc/vlcrc 2>/dev/null || \
     echo "qt-become-root=0" >> /root/.config/vlc/vlcrc
 
 echo
-echo -e "${BOLD}[✓] Kurulum tamamlandi!${NC}"
+echo -e "${BOLD}[âœ“] Kurulum tamamlandi!${NC}"
 echo "    VLC     : $(command -v vlc || echo 'bulunamadi')"
 echo "    ffmpeg  : $(command -v ffmpeg || echo 'bulunamadi')"
 echo
