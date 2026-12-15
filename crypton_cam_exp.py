@@ -655,6 +655,7 @@ class CryptonCamExp:
 
         self.scanning = False
         self.rtsp_urls = {}      # ip -> bulunan RTSP akış URL'si
+        self.creds_by_ip = {}    # ip -> (user, pwd) bulunan hesaplar
         self.setup_ui()
 
     # ---------------- Banner -----------------
@@ -1160,6 +1161,7 @@ class CryptonCamExp:
     def _rtsp_success(self, ip, brand, creds, r):
         path, _atype = r
         if creds:
+            self.creds_by_ip[ip] = creds
             url = f"rtsp://{creds[0]}:{creds[1]}@{ip}:{RTSP_PORT}{path}"
         else:
             url = f"rtsp://{ip}:{RTSP_PORT}{path}"
@@ -1230,6 +1232,8 @@ class CryptonCamExp:
         """Bulunan hesap/açık ile kameraya GERÇEK erişim sağlar:
         RTSP canlı akış URL'si + snapshot görüntüsü."""
         brand = detect_brand(ip, port, https=https)
+        if creds:
+            self.creds_by_ip[ip] = creds
         rtsp_path = None
 
         # 1) RTSP canlı akış
@@ -1272,7 +1276,8 @@ class CryptonCamExp:
                      f"'▶ Canlı İzle (VLC)' ile izleyebilirsin.")
 
     def copy_rtsp_dialog(self, ip=None, port=None):
-        """RTSP URL'sini panoya kopyalama / elle düzenleme / VLC ile açma."""
+        """RTSP URL'sini panoya kopyalama / elle düzenleme / VLC ile açma.
+        Bulunan hesap varsa URL'ye otomatik gömülür (VLC şifre sormaz)."""
         if ip is None:
             sel = self.tree.selection()
             if sel:
@@ -1281,70 +1286,122 @@ class CryptonCamExp:
             else:
                 ip = ""
         known = self.rtsp_urls.get(ip, "")
-        base = f"rtsp://{ip}:{RTSP_PORT}" if ip else "rtsp://"
-        guess = known or (f"{base}/Streaming/Channels/101" if ip else "rtsp://")
+        saved_creds = self.creds_by_ip.get(ip, ("", ""))
+        # başlangıç değerleri
+        default_path = urlparse(known).path if known else \
+            "/Streaming/Channels/101"
+        if not default_path:
+            default_path = "/Streaming/Channels/101"
+        user0 = saved_creds[0] if saved_creds else ""
+        pwd0 = saved_creds[1] if len(saved_creds) > 1 else ""
 
         dlg = tk.Toplevel(self.root)
         dlg.title("RTSP URL — Kopyala / Elle Gir")
         dlg.configure(bg=self.C_BG)
-        dlg.geometry("680x350")
+        dlg.geometry("700x420")
         dlg.transient(self.root)
 
-        ttk.Label(dlg, text="RTSP adresi (düzenleyebilirsin):",
+        url_var = tk.StringVar()
+        user_var = tk.StringVar(value=user0)
+        pwd_var = tk.StringVar(value=pwd0)
+        path_var = tk.StringVar(value=default_path)
+
+        def rebuild(*_):
+            u = user_var.get().strip()
+            p = pwd_var.get()
+            auth = f"{u}:{p}@" if u else ""
+            path = path_var.get().strip() or "/"
+            url_var.set(f"rtsp://{auth}{ip}:{RTSP_PORT}{path}"
+                        if ip else f"rtsp://{auth}127.0.0.1:{RTSP_PORT}{path}")
+
+        user_var.trace_add("write", rebuild)
+        pwd_var.trace_add("write", rebuild)
+        path_var.trace_add("write", rebuild)
+
+        ttk.Label(dlg, text="RTSP adresi (şifre URL'ye gömülü):",
                   style="Header.TLabel").pack(anchor="w", padx=16,
-                                              pady=(14, 4))
-        var = tk.StringVar(value=guess)
-        entry = tk.Entry(dlg, textvariable=var, bg=self.C_PANEL2,
-                         fg=self.C_TEXT, insertbackground=self.C_TEXT,
-                         relief="flat", font=("Consolas", 10),
-                         highlightthickness=1,
-                         highlightbackground=self.C_BORDER,
-                         highlightcolor=self.C_BLUE)
-        entry.pack(fill="x", padx=16, ipady=6)
-        entry.focus_set()
-        entry.select_range(0, "end")
+                                              pady=(12, 4))
+        url_entry = tk.Entry(dlg, textvariable=url_var, bg=self.C_PANEL2,
+                             fg=self.C_TEXT, insertbackground=self.C_TEXT,
+                             relief="flat", font=("Consolas", 10),
+                             highlightthickness=1,
+                             highlightbackground=self.C_BORDER,
+                             highlightcolor=self.C_BLUE)
+        url_entry.pack(fill="x", padx=16, ipady=6)
+
+        cred_row = tk.Frame(dlg, bg=self.C_BG)
+        cred_row.pack(fill="x", padx=16, pady=(8, 0))
+        ttk.Label(cred_row, text="Kullanıcı:", style="Dim.TLabel"
+                  ).pack(side="left", padx=(0, 4))
+        tk.Entry(cred_row, textvariable=user_var, bg=self.C_PANEL2,
+                 fg=self.C_TEXT, insertbackground=self.C_TEXT,
+                 relief="flat", width=16, font=("Consolas", 10)
+                 ).pack(side="left", padx=(0, 12))
+        ttk.Label(cred_row, text="Şifre:", style="Dim.TLabel"
+                  ).pack(side="left", padx=(0, 4))
+        tk.Entry(cred_row, textvariable=pwd_var, bg=self.C_PANEL2,
+                 fg=self.C_TEXT, insertbackground=self.C_TEXT,
+                 relief="flat", width=16, font=("Consolas", 10),
+                 show="•").pack(side="left", padx=(0, 12))
+        ttk.Label(cred_row,
+                  text="(boş bırak = kimlik doğrulamasız deneme)",
+                  style="Dim.TLabel").pack(side="left")
+
+        ttk.Label(dlg, text="Akış yolu:", style="Dim.TLabel"
+                  ).pack(anchor="w", padx=16, pady=(8, 2))
+        path_row = tk.Frame(dlg, bg=self.C_BG)
+        path_row.pack(fill="x", padx=16)
+        path_entry = tk.Entry(path_row, textvariable=path_var,
+                              bg=self.C_PANEL2, fg=self.C_TEXT,
+                              insertbackground=self.C_TEXT, relief="flat",
+                              width=42, font=("Consolas", 10))
+        path_entry.pack(side="left", fill="x", expand=True)
 
         lbl = ttk.Label(dlg, text="", style="Dim.TLabel")
         lbl.pack(anchor="w", padx=16, pady=(4, 0))
 
         def do_copy():
             self.root.clipboard_clear()
-            self.root.clipboard_append(var.get().strip())
+            self.root.clipboard_append(url_var.get().strip())
             self.root.update()
             lbl.configure(text="✅ Panoya kopyalandı! VLC'de "
                                "Medya → Ağ Akışı Aç → Ctrl+V ile yapıştır.")
-            self.log(f"📋 RTSP URL panoya kopyalandı: {var.get().strip()}")
+            self.log(f"📋 RTSP URL panoya kopyalandı: {url_var.get().strip()}")
 
         def do_vlc():
-            url = var.get().strip()
+            url = url_var.get().strip()
             if url.startswith("rtsp://"):
                 if ip:
                     self.rtsp_urls[ip] = url
+                    if user_var.get().strip():
+                        self.creds_by_ip[ip] = (user_var.get().strip(),
+                                                pwd_var.get())
                 self._launch_vlc(ip or "kamera", url)
 
         bar = tk.Frame(dlg, bg=self.C_BG)
-        bar.pack(fill="x", padx=16, pady=(8, 4))
+        bar.pack(fill="x", padx=16, pady=(10, 4))
         ttk.Button(bar, text="📋  Panoya Kopyala", style="Crypton.TButton",
                    command=do_copy).pack(side="left", padx=(0, 8))
         ttk.Button(bar, text="▶  VLC ile Aç", style="Blue.TButton",
                    command=do_vlc).pack(side="left")
 
-        ttk.Label(dlg, text="Hızlı yol ekle (tıkla → adrese eklenir):",
-                  style="Dim.TLabel").pack(anchor="w", padx=16, pady=(10, 2))
-        row = tk.Frame(dlg, bg=self.C_BG)
-        row.pack(fill="x", padx=16)
+        ttk.Label(dlg, text="Hızlı yol ekle (tıkla → yola yazılır):",
+                  style="Dim.TLabel").pack(anchor="w", padx=16, pady=(8, 2))
+        quick_row = tk.Frame(dlg, bg=self.C_BG)
+        quick_row.pack(fill="x", padx=16)
         quick = ["/Streaming/Channels/101", "/Streaming/Channels/1",
                  "/h264", "/live/ch00_0", "/onvif1",
                  "/cam/realmonitor?channel=1&subtype=0", "/"]
         for p in quick:
-            ttk.Button(row, text=p, style="Ghost.TButton",
-                       command=lambda pp=p: var.set(base + pp)
+            ttk.Button(quick_row, text=p, style="Ghost.TButton",
+                       command=lambda pp=p: path_var.set(pp)
                        ).pack(side="left", padx=2, pady=2)
 
         ttk.Label(dlg, text="İpucu: Hikvision → /Streaming/Channels/101  •  "
                             "Dahua → /cam/realmonitor?channel=1&subtype=0  •  "
                             "Axis → /h264",
-                  style="Dim.TLabel").pack(anchor="w", padx=16, pady=(10, 0))
+                  style="Dim.TLabel").pack(anchor="w", padx=16, pady=(8, 0))
+        rebuild()
 
     def _show_snapshot(self, path):
         """Alınan görüntüyü harici görüntüleyici ile aç."""
