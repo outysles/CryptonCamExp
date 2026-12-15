@@ -16,6 +16,20 @@ Yaptigi isler:
   - RTSP (port 554) kimlik dogrulamasiz erisim var mi kontrol eder
   - Bulgularini raporlar (arayuz + crypton_cam_results.txt)
 
+GERCEK ERISIM (v2 - yeni):
+  - CVE-2017-7921 calisirsa kameradan kullanici adlari ve SIFRELER
+    (base64 cozulmus) cekilir, tum konfigurasyon yedegi indirilir
+    (crypton_backup/ klasorune kaydedilir)
+  - Bulunan sifre ile RTSP canli akis URL'si otomatik test edilir:
+    rtsp://kullanici:sifre@IP:554/...  (VLC'de acip izleyebilirsiniz)
+  - Kameradan SNAPSHOT (tek kare foto) cekilir:
+      * Once HTTP snapshot endpoint'leri denenir
+        (Hikvision: /ISAPI/Streaming/channels/101/picture,
+         Dahua: /cgi-bin/snapshot.cgi, ...)
+      * Olmazsa RTSP'den ffmpeg ile kare yakalanir (Kali'de ffmpeg var)
+      * Gorusler crypton_snaps/ klasorune JPEG olarak kaydedilir ve
+        otomatik olarak gorsel goruntuleyicide acilir
+
 ⚠ UYARI: YALNIZCA KENDI aginizdaki veya izin verilen cihazlarda
   kullanin. Baskalarina ait kameralara izinsiz erisim yasal
   sorunlara yol acabilir.
@@ -55,7 +69,10 @@ TARAMA & SIZMA sekmesi:
 
   🔍 "Cihazlari Tara" -> Tum agi tarar, kameralari tabloya ekler
   ⏹ "Durdur"          -> Taramayi durdurur
-  Tabloda CIFT TIK    -> O cihaza ozel tam test (exploit + sifre)
+  🎯 "Tam Test + Görüntü Çal" -> Seçili cihaza exploit/sifre testi
+                          yapar, basariliysa RTSP akis + snapshot alir
+  Tabloda CIFT TIK    -> O cihaza ozel tam test (exploit + sifre +
+                          erisim + goruntu)
 
 
 4) SONUCLARIN ANLAMI
