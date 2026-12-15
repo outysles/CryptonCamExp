@@ -465,11 +465,24 @@ def rtsp_snapshot_ffmpeg(ip, path, creds=None, save_dir="crypton_snaps",
 # ============================================================
 
 class CryptonCamExp:
+    # Koyu, profesyonel tem paleti
+    C_BG      = "#0d1117"   # pencere arka planı
+    C_PANEL   = "#161b22"   # paneller
+    C_PANEL2  = "#1c2128"   # giriş alanları / tablolar
+    C_BORDER  = "#30363d"
+    C_TEXT    = "#e6edf3"
+    C_DIM     = "#8b949e"
+    C_ACCENT  = "#00ff41"   # crypton yeşili
+    C_BLUE    = "#58a6ff"
+    C_YELLOW  = "#d29922"
+    C_RED     = "#f85149"
+
     def __init__(self, root):
         self.root = root
-        self.root.title("CryptonCamExp - Güvenlik Kamerası Sızma Testi")
-        self.root.geometry("940x780")
-        self.root.configure(bg="#1e1e2e")
+        self.root.title("CryptonCamExp v2 — Güvenlik Kamerası Sızma Testi")
+        self.root.geometry("1020x820")
+        self.root.minsize(900, 700)
+        self.root.configure(bg=self.C_BG)
 
         self.scanning = False
         self.rtsp_urls = {}      # ip -> bulunan RTSP akış URL'si
@@ -480,9 +493,10 @@ class CryptonCamExp:
         self.banner_text = "\n".join(
             ln for ln in ASCII_CRYPTON.splitlines() if ln.strip())
         self.banner_label = tk.Label(self.root, text="", justify="center",
-                                     font=("Courier New", 11, "bold"),
-                                     fg=GREEN_SHADES[0], bg="#1e1e2e")
-        self.banner_label.pack(pady=(10, 0))
+                                     font=("Courier New", 10, "bold"),
+                                     fg=self.C_ACCENT, bg=self.C_BG,
+                                     bd=0, highlightthickness=0)
+        self.banner_label.pack(pady=(8, 0))
         self._reveal = 0
         self._done = False
         self._idx = 0
@@ -502,119 +516,269 @@ class CryptonCamExp:
 
     # ---------------- UI -----------------
     def setup_ui(self):
-        style = ttk.Style()
-        style.theme_use("clam")
-        style.configure("TFrame", background="#1e1e2e")
-        style.configure("TLabel", background="#1e1e2e", foreground="#cdd6f4",
-                        font=("DejaVu Sans", 10))
-        style.configure("TButton", background="#89b4fa", foreground="#11111b",
-                        font=("DejaVu Sans", 10, "bold"))
-        style.map("TButton", background=[("active", "#74c7ec")])
-        style.configure("Header.TLabel", font=("DejaVu Sans", 12, "bold"),
-                        foreground="#89b4fa")
+        s = ttk.Style()
+        s.theme_use("clam")
 
-        ttk.Label(self.root, text="🎥 CryptonCamExp - Güvenlik Kamerası Sızma Testi",
-                  style="Header.TLabel").pack(pady=4)
+        s.configure("TFrame", background=self.C_BG)
+        s.configure("Panel.TFrame", background=self.C_PANEL,
+                    relief="flat")
+        s.configure("TLabel", background=self.C_BG, foreground=self.C_TEXT,
+                    font=("Segoe UI", 10))
+        s.configure("Panel.TLabel", background=self.C_PANEL,
+                    foreground=self.C_TEXT, font=("Segoe UI", 10))
+        s.configure("Header.TLabel", background=self.C_BG,
+                    foreground=self.C_TEXT, font=("Segoe UI Semibold", 12))
+        s.configure("Title.TLabel", background=self.C_BG,
+                    foreground=self.C_ACCENT,
+                    font=("Segoe UI Semibold", 13))
+        s.configure("Dim.TLabel", background=self.C_PANEL,
+                    foreground=self.C_DIM, font=("Segoe UI", 9))
+        s.configure("Status.TLabel", background=self.C_PANEL2,
+                    foreground=self.C_DIM, font=("Consolas", 9))
+
+        # Buton stilleri
+        s.configure("Crypton.TButton", background="#238636",
+                    foreground="#ffffff", font=("Segoe UI Semibold", 10),
+                    borderwidth=0, focusthickness=0, padding=(14, 7))
+        s.map("Crypton.TButton",
+              background=[("active", "#2ea043"), ("disabled", "#21262d")],
+              foreground=[("disabled", "#6e7681")])
+        s.configure("Danger.TButton", background="#b62324",
+                    foreground="#ffffff", font=("Segoe UI Semibold", 10),
+                    borderwidth=0, focusthickness=0, padding=(14, 7))
+        s.map("Danger.TButton",
+              background=[("active", "#da3633"), ("disabled", "#21262d")],
+              foreground=[("disabled", "#6e7681")])
+        s.configure("Blue.TButton", background="#1f6feb",
+                    foreground="#ffffff", font=("Segoe UI Semibold", 10),
+                    borderwidth=0, focusthickness=0, padding=(14, 7))
+        s.map("Blue.TButton",
+              background=[("active", "#388bfd"), ("disabled", "#21262d")],
+              foreground=[("disabled", "#6e7681")])
+
+        # Giriş alanları
+        s.configure("TEntry", fieldbackground=self.C_PANEL2,
+                    foreground=self.C_TEXT, insertcolor=self.C_TEXT,
+                    bordercolor=self.C_BORDER, lightcolor=self.C_BORDER,
+                    darkcolor=self.C_BORDER, padding=5)
+        s.map("TEntry", bordercolor=[("focus", self.C_BLUE)])
+
+        # Checkbutton
+        s.configure("TCheckbutton", background=self.C_PANEL,
+                    foreground=self.C_TEXT, focuscolor=self.C_ACCENT,
+                    font=("Segoe UI", 9))
+        s.map("TCheckbutton",
+              background=[("active", self.C_PANEL)],
+              indicatorcolor=[("selected", self.C_ACCENT)])
+
+        # Notebook (sekmeler)
+        s.configure("TNotebook", background=self.C_BG, borderwidth=0,
+                    tabmargins=[10, 6, 10, 0])
+        s.configure("TNotebook.Tab", background=self.C_PANEL,
+                    foreground=self.C_DIM, font=("Segoe UI Semibold", 10),
+                    padding=(18, 8), borderwidth=0)
+        s.map("TNotebook.Tab",
+              background=[("selected", self.C_PANEL2)],
+              foreground=[("selected", self.C_ACCENT)])
+
+        # Treeview (cihaz tablosu)
+        s.configure("Treeview", background=self.C_PANEL2,
+                    foreground=self.C_TEXT, fieldbackground=self.C_PANEL2,
+                    rowheight=26, font=("Consolas", 9), borderwidth=0)
+        s.configure("Treeview.Heading", background=self.C_PANEL,
+                    foreground=self.C_ACCENT,
+                    font=("Segoe UI Semibold", 9), borderwidth=0,
+                    padding=(6, 6))
+        s.map("Treeview",
+              background=[("selected", "#1f6feb")],
+              foreground=[("selected", "#ffffff")])
+
+        # Üst başlık çubuğu
+        head = tk.Frame(self.root, bg=self.C_BG)
+        head.pack(fill="x", padx=14, pady=(8, 2))
+        ttk.Label(head, text="🎥 CryptonCamExp", style="Title.TLabel"
+                  ).pack(side="left")
+        tk.Label(head, text="v2.0", bg=self.C_PANEL, fg=self.C_ACCENT,
+                 font=("Consolas", 9, "bold"), padx=8, pady=2
+                 ).pack(side="left", padx=8)
+        ttk.Label(head, text="Güvenlik Kamerası Sızma Testi Aracı",
+                  style="Dim.TLabel").pack(side="right")
+
+        ttk.Separator(self.root, orient="horizontal").pack(
+            fill="x", padx=14, pady=4)
+
+        self.build_banner()
 
         nb = ttk.Notebook(self.root)
-        nb.pack(fill="both", expand=True, padx=10, pady=5)
+        nb.pack(fill="both", expand=True, padx=14, pady=6)
 
-        tab_main = ttk.Frame(nb)
+        tab_main = ttk.Frame(nb, style="Panel.TFrame")
         tab_log = ttk.Frame(nb)
         tab_creds = ttk.Frame(nb)
-        nb.add(tab_main, text=" Tarama & Sızma ")
-        nb.add(tab_log, text=" Loglar ")
-        nb.add(tab_creds, text=" Sonuçlar ")
+        nb.add(tab_main, text="  Tarama & Sızma  ")
+        nb.add(tab_log, text="  Loglar  ")
+        nb.add(tab_creds, text="  Sonuçlar  ")
 
         self.build_main_tab(tab_main)
         self.build_log_tab(tab_log)
         self.build_creds_tab(tab_creds)
 
+        # Alt durum çubuğu
+        self.status_bar = ttk.Label(self.root,
+                                    text="● Hazır — hedef ağ girip "
+                                         "'Cihazları Tara' ile başlayın",
+                                    style="Status.TLabel",
+                                    anchor="w", padding=(12, 6))
+        self.status_bar.pack(fill="x", side="bottom")
+
+    def _set_status(self, text):
+        self.status_bar.configure(text=f"● {text}")
+
     def build_main_tab(self, f):
+        # --- Ayar paneli ---
+        conf = tk.Frame(f, bg=self.C_PANEL, bd=0, highlightthickness=1,
+                        highlightbackground=self.C_BORDER)
+        conf.pack(fill="x", padx=12, pady=(12, 8))
+        ttk.Label(conf, text="HEDEF AYARLARI", style="Dim.TLabel"
+                  ).pack(anchor="w", padx=12, pady=(8, 2))
+
         rows = [
-            ("Hedef Ağ / IP (örn: 192.168.1.0/24):", "192.168.1.0/24", "target"),
-            ("HTTP Portları (virgülle):", "80,8080,81,443", "ports"),
-            ("Zaman Aşımı (sn):", "2", "timeout"),
-            ("Paralel İş Sayısı:", "30", "threads"),
+            ("Hedef Ağ / IP", "192.168.1.0/24", "target"),
+            ("HTTP Portları", "80,8080,81,443", "ports"),
+            ("Zaman Aşımı (sn)", "2", "timeout"),
+            ("Paralel İş", "30", "threads"),
         ]
         self.entries = {}
+        grid = tk.Frame(conf, bg=self.C_PANEL)
+        grid.pack(fill="x", padx=12, pady=(2, 8))
         for i, (label, default, key) in enumerate(rows):
-            ttk.Label(f, text=label).grid(row=i, column=0, sticky="w", padx=10, pady=4)
-            e = ttk.Entry(f, width=34)
+            col, row = i % 2, i // 2
+            ttk.Label(grid, text=label, style="Panel.TLabel").grid(
+                row=row * 2, column=col, sticky="w", padx=(0 if col == 0
+                                                           else 20, 4),
+                pady=(6, 1))
+            e = ttk.Entry(grid, width=28)
             e.insert(0, default)
-            e.grid(row=i, column=1, pady=4, sticky="w")
+            e.grid(row=row * 2 + 1, column=col, sticky="we",
+                   padx=(0 if col == 0 else 20, 8))
             self.entries[key] = e
+        grid.columnconfigure(0, weight=1)
+        grid.columnconfigure(1, weight=1)
 
+        # --- Test seçenekleri ---
+        opts = tk.Frame(conf, bg=self.C_PANEL)
+        opts.pack(fill="x", padx=12, pady=(0, 10))
         self.check_exploits = tk.BooleanVar(value=True)
         self.check_bruteforce = tk.BooleanVar(value=True)
         self.check_rtsp = tk.BooleanVar(value=True)
-        ttk.Checkbutton(f, text="Exploit testleri (Hikvision/Dahua)",
-                        variable=self.check_exploits).grid(
-            row=4, column=0, sticky="w", padx=10)
-        ttk.Checkbutton(f, text="Kaba kuvvet (varsayılan şifreler)",
-                        variable=self.check_bruteforce).grid(
-            row=5, column=0, sticky="w", padx=10)
-        ttk.Checkbutton(f, text="RTSP (554) anonim erişim kontrolü",
-                        variable=self.check_rtsp).grid(
-            row=6, column=0, sticky="w", padx=10)
+        ttk.Checkbutton(opts, text="Exploit testleri (Hikvision/Dahua)",
+                        variable=self.check_exploits).pack(side="left",
+                                                           padx=(0, 16))
+        ttk.Checkbutton(opts, text="Kaba kuvvet (varsayılan şifreler)",
+                        variable=self.check_bruteforce).pack(side="left",
+                                                             padx=(0, 16))
+        ttk.Checkbutton(opts, text="RTSP (554) anonim kontrol",
+                        variable=self.check_rtsp).pack(side="left")
 
-        btns = ttk.Frame(f)
-        btns.grid(row=7, column=0, columnspan=2, pady=10)
-        self.scan_btn = ttk.Button(btns, text="🔍 Cihazları Tara",
+        # --- Buton çubuğu ---
+        btns = tk.Frame(f, bg=self.C_PANEL)
+        btns.pack(fill="x", padx=12, pady=(0, 8))
+        self.scan_btn = ttk.Button(btns, text="🔍  CİHAZLARI TARA",
+                                   style="Crypton.TButton",
                                    command=self.start_scan)
-        self.scan_btn.grid(row=0, column=0, padx=5)
-        self.stop_btn = ttk.Button(btns, text="⏹ Durdur",
+        self.scan_btn.pack(side="left", padx=(0, 8))
+        self.stop_btn = ttk.Button(btns, text="⏹  DURDUR",
+                                   style="Danger.TButton",
                                    command=self.stop_scan, state="disabled")
-        self.stop_btn.grid(row=0, column=1, padx=5)
-        self.access_btn = ttk.Button(btns, text="🎯 Tam Test + 📸 Görüntü Çal",
+        self.stop_btn.pack(side="left", padx=(0, 8))
+        self.access_btn = ttk.Button(btns, text="🎯  TAM TEST + 📸 GÖRÜNTÜ ÇAL",
+                                     style="Blue.TButton",
                                      command=self.grab_selected)
-        self.access_btn.grid(row=0, column=2, padx=5)
-        self.watch_btn = ttk.Button(btns, text="▶ Canlı İzle (VLC)",
+        self.access_btn.pack(side="left", padx=(0, 8))
+        self.watch_btn = ttk.Button(btns, text="▶  CANLI İZLE (VLC)",
+                                    style="Blue.TButton",
                                     command=self.watch_selected)
-        self.watch_btn.grid(row=0, column=3, padx=5)
+        self.watch_btn.pack(side="left")
 
-        ttk.Label(f, text="Bulunan Kamera Cihazları:").grid(
-            row=8, column=0, sticky="w", padx=10)
+        # --- Cihaz tablosu ---
         cols = ("IP", "Port", "Marka", "Durum")
-        self.tree = ttk.Treeview(f, columns=cols, show="headings", height=9)
-        for c, w in zip(cols, (160, 90, 140, 260)):
+        wrap = tk.Frame(f, bg=self.C_BG)
+        wrap.pack(fill="both", expand=True, padx=12, pady=(0, 4))
+        self.tree = ttk.Treeview(wrap, columns=cols, show="headings",
+                                 height=10)
+        for c, w, a in zip(cols, (170, 90, 170, 460), "wwee"):
             self.tree.heading(c, text=c)
-            self.tree.column(c, width=w, anchor="w")
-        self.tree.grid(row=9, column=0, columnspan=2, padx=10, pady=5, sticky="nsew")
+            self.tree.column(c, width=w, anchor=a)
+        vsb = ttk.Scrollbar(wrap, orient="vertical", command=self.tree.yview)
+        self.tree.configure(yscrollcommand=vsb.set)
+        self.tree.pack(side="left", fill="both", expand=True)
+        vsb.pack(side="right", fill="y")
+        self.tree.tag_configure("hit", foreground=self.C_ACCENT)
+        self.tree.tag_configure("warn", foreground=self.C_YELLOW)
+        self.tree.tag_configure("info", foreground=self.C_TEXT)
         self.tree.bind("<Double-1>", self.on_select)
 
         ttk.Label(f, text="Çift tıkla → o cihaza odaklan + erişim dene; "
-                          "veya satır seçip yukarıdaki butonu kullan").grid(
-            row=10, column=0, sticky="w", padx=10)
-        f.columnconfigure(1, weight=1)
-        f.rowconfigure(9, weight=1)
+                          "veya satır seçip yukarıdaki butonları kullan",
+                  style="Dim.TLabel").pack(anchor="w", padx=12, pady=(0, 8))
 
     def build_log_tab(self, f):
-        self.log_box = scrolledtext.ScrolledText(f, bg="#313244", fg="#a6e3a1",
-                                                 font=("Courier New", 10),
-                                                 state="disabled")
-        self.log_box.pack(fill="both", expand=True, padx=10, pady=10)
+        self.log_box = scrolledtext.ScrolledText(
+            f, bg=self.C_PANEL2, fg=self.C_TEXT,
+            insertbackground=self.C_ACCENT, font=("Consolas", 10),
+            state="disabled", bd=0, padx=10, pady=8)
+        self.log_box.pack(fill="both", expand=True, padx=12, pady=12)
+        for tag, color in (("ok", self.C_ACCENT), ("warn", self.C_YELLOW),
+                           ("err", self.C_RED), ("info", self.C_BLUE),
+                           ("plain", self.C_TEXT)):
+            self.log_box.tag_configure(tag, foreground=color)
 
     def build_creds_tab(self, f):
-        self.creds_box = scrolledtext.ScrolledText(f, bg="#313244", fg="#f9e2af",
-                                                   font=("Courier New", 10),
-                                                   state="disabled")
-        self.creds_box.pack(fill="both", expand=True, padx=10, pady=10)
-        ttk.Button(f, text="Sonuçları Kaydet (crypton_cam_results.txt)",
-                   command=self.save_results).pack(pady=5)
+        self.creds_box = scrolledtext.ScrolledText(
+            f, bg=self.C_PANEL2, fg="#f9e2af",
+            insertbackground=self.C_ACCENT, font=("Consolas", 10),
+            state="disabled", bd=0, padx=10, pady=8)
+        self.creds_box.pack(fill="both", expand=True, padx=12, pady=(12, 4))
+        ttk.Button(f, text="💾  Sonuçları Kaydet "
+                           "(crypton_cam_results.txt)",
+                   style="Crypton.TButton",
+                   command=self.save_results).pack(pady=8)
 
     # ---------------- Log / Sonuç -----------------
     def log(self, msg):
         def _app():
             self.log_box.configure(state="normal")
-            self.log_box.insert("end", f"[{time.strftime('%H:%M:%S')}] {msg}\n")
+            tag = "plain"
+            if any(e in msg for e in ("✅", "💥", "🎬", "📸", "🔓", "💾",
+                                      "✓")):
+                tag = "ok"
+            elif "⚠" in msg or "🔑" in msg:
+                tag = "warn"
+            elif any(e in msg for e in ("✖", "❌", "Hata")):
+                tag = "err"
+            elif any(e in msg for e in ("ℹ", "🎯", "▶", "📦")):
+                tag = "info"
+            self.log_box.insert("end",
+                                f"[{time.strftime('%H:%M:%S')}] {msg}\n",
+                                tag)
             self.log_box.see("end")
             self.log_box.configure(state="disabled")
+            # durum çubuğu son olayı gösterir
+            self._set_status(msg)
         self.root.after(0, _app)
 
     def add_result(self, ip, port, brand, status):
+        tag = "info"
+        if any(e in status for e in ("💥", "GEÇERLİ", "🎬", "📸")):
+            tag = "hit"
+        elif "⚠" in status:
+            tag = "warn"
+
         def _app():
-            self.tree.insert("", "end", values=(ip, port, brand, status))
+            self.tree.insert("", "end", values=(ip, port, brand, status),
+                             tags=(tag,))
+            # otomatik en alta kaydır
+            self.tree.yview_moveto(1.0)
         self.root.after(0, _app)
 
     def save_results(self):

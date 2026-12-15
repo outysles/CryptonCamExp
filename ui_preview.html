@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { width:1020px; height:820px; background:#0d1117; color:#e6edf3;
+         font-family:"Segoe UI", Arial, sans-serif; overflow:hidden; }
+  .head { display:flex; align-items:center; padding:10px 20px 4px; }
+  .title { color:#00ff41; font-weight:600; font-size:19px; }
+  .badge { background:#161b22; color:#00ff41; font-family:Consolas,monospace;
+           font-size:12px; font-weight:bold; padding:2px 10px; margin-left:10px;
+           border:1px solid #30363d; border-radius:12px; }
+  .dim { color:#8b949e; font-size:12px; margin-left:auto; }
+  hr { border:0; border-top:1px solid #30363d; margin:6px 20px; }
+  .banner { text-align:center; color:#00ff41; font-family:"Courier New",monospace;
+            font-weight:bold; font-size:13px; line-height:1.15; margin-top:4px; }
+  .tabs { display:flex; margin:8px 20px 0; }
+  .tab { padding:9px 22px; color:#8b949e; font-weight:600; font-size:13px;
+         background:#161b22; border-radius:6px 6px 0 0; margin-right:2px; }
+  .tab.active { background:#1c2128; color:#00ff41; }
+  .content { margin:0 20px; background:#161b22; border-radius:0 8px 8px 8px;
+             flex:1; height:600px; padding:14px; }
+  .sect { color:#8b949e; font-size:11px; letter-spacing:1px; font-weight:600;
+          margin-bottom:10px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px 24px; }
+  .field label { display:block; font-size:12px; color:#e6edf3; margin-bottom:4px; }
+  .field input { width:100%; background:#1c2128; border:1px solid #30363d;
+                 color:#e6edf3; padding:7px 10px; border-radius:5px;
+                 font-size:13px; font-family:Consolas,monospace; }
+  .checks { display:flex; gap:22px; margin-top:14px; font-size:12px; }
+  .chk { display:flex; align-items:center; gap:6px; }
+  .chk .box { width:14px; height:14px; background:#00ff41; border-radius:3px; }
+  .btns { display:flex; gap:10px; margin:16px 0 14px; }
+  .btn { padding:9px 18px; border-radius:5px; font-weight:600; font-size:13px;
+         color:#fff; }
+  .green { background:#238636; } .red { background:#b62324; }
+  .blue { background:#1f6feb; }
+  table { width:100%; border-collapse:collapse; font-family:Consolas,monospace;
+          font-size:12.5px; }
+  th { background:#161b22; color:#00ff41; text-align:left; padding:8px 10px;
+       font-family:"Segoe UI"; font-size:12px; border-bottom:1px solid #30363d; }
+  td { padding:6px 10px; border-bottom:1px solid #21262d; }
+  tr:nth-child(even) td { background:#1c2128; }
+  .hit { color:#00ff41; } .warn { color:#d29922; }
+  .status { position:absolute; bottom:0; left:0; right:0; background:#1c2128;
+            color:#8b949e; font-family:Consolas,monospace; font-size:12px;
+            padding:8px 20px; }
+</style></head>
+<body>
+  <div class="head">
+    <span class="title">🎥 CryptonCamExp</span>
+    <span class="badge">v2.0</span>
+    <span class="dim">Güvenlik Kamerası Sızma Testi Aracı</span>
+  </div><hr>
+  <div class="banner"><pre>
+  ____ ____ ____ ____ ____ ____ ____
+ ||C |||R |||Y |||P |||T |||O |||N ||
+ ||__|||__|||__|||__|||__|||__|||__||
+ |/__\|/__\|/__\|/__\|/__\|/__\|/__\|
+</pre></div>
+  <div class="tabs">
+    <div class="tab active">Tarama &amp; Sızma</div>
+    <div class="tab">Loglar</div>
+    <div class="tab">Sonuçlar</div>
+  </div>
+  <div class="content">
+    <div class="sect">HEDEF AYARLARI</div>
+    <div class="grid">
+      <div class="field"><label>Hedef Ağ / IP</label>
+        <input value="192.168.1.0/24"></div>
+      <div class="field"><label>HTTP Portları</label>
+        <input value="80,8080,81,443"></div>
+      <div class="field"><label>Zaman Aşımı (sn)</label>
+        <input value="2"></div>
+      <div class="field"><label>Paralel İş</label>
+        <input value="30"></div>
+    </div>
+    <div class="checks">
+      <span class="chk"><span class="box"></span>Exploit testleri (Hikvision/Dahua)</span>
+      <span class="chk"><span class="box"></span>Kaba kuvvet (varsayılan şifreler)</span>
+      <span class="chk"><span class="box"></span>RTSP (554) anonim kontrol</span>
+    </div>
+    <div class="btns">
+      <span class="btn green">🔍 CİHAZLARI TARA</span>
+      <span class="btn red">⏹ DURDUR</span>
+      <span class="btn blue">🎯 TAM TEST + 📸 GÖRÜNTÜ ÇAL</span>
+      <span class="btn blue">▶ CANLI İZLE (VLC)</span>
+    </div>
+    <table>
+      <tr><th>IP</th><th>Port</th><th>Marka</th><th>Durum</th></tr>
+      <tr><td>192.168.1.15</td><td>80</td><td>Hikvision</td><td class="hit">💥 CVE-2017-7921</td></tr>
+      <tr><td>192.168.1.15</td><td>554</td><td>Hikvision</td><td class="hit">🎬 Canlı akış erişimi!</td></tr>
+      <tr><td>192.168.1.15</td><td>80</td><td>Hikvision</td><td class="hit">📸 Görüntü alındı!</td></tr>
+      <tr><td>192.168.1.23</td><td>80</td><td>Dahua/Amcrest</td><td class="warn">⚠ RTSP ANONİM ERİŞİM AÇIK!</td></tr>
+      <tr><td>192.168.1.42</td><td>8080</td><td>Gömülü</td><td>Giriş</td></tr>
+    </table>
+  </div>
+  <div class="status">● 🔓 192.168.1.15 hesaplar çekildi → admin/12345</div>
+</body></html>
