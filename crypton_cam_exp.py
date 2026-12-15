@@ -36,16 +36,6 @@ from urllib.parse import urlparse
 
 CREDS_FILE = "crypton_cam_results.txt"
 
-ASCII_CRYPTON = r"""
-  ____ ____ ____ ____ ____ ____ ____ 
- ||C |||R |||Y |||P |||T |||O |||N ||
- ||__|||__|||__|||__|||__|||__|||__||
- |/__\|/__\|/__\|/__\|/__\|/__\|/__\|
-     C a m   E x p l o i t   T o o l
-"""
-
-GREEN_SHADES = ["#00ff41", "#39ff14", "#00c853", "#a8ff60", "#00e676", "#7CFC00"]
-
 # Yaygın kullanılan kamera kullanıcı adı:şifre ikilileri
 DEFAULT_CREDS = [
     ("admin", "admin"), ("admin", "admin1"), ("admin", "admin123"),
@@ -658,32 +648,6 @@ class CryptonCamExp:
         self.creds_by_ip = {}    # ip -> (user, pwd) bulunan hesaplar
         self.setup_ui()
 
-    # ---------------- Banner -----------------
-    def build_banner(self):
-        self.banner_text = "\n".join(
-            ln for ln in ASCII_CRYPTON.splitlines() if ln.strip())
-        self.banner_label = tk.Label(self.root, text="", justify="center",
-                                     font=("Courier New", 10, "bold"),
-                                     fg=self.C_ACCENT, bg=self.C_BG,
-                                     bd=0, highlightthickness=0)
-        self.banner_label.pack(pady=(8, 0))
-        self._reveal = 0
-        self._done = False
-        self._idx = 0
-        self._animate()
-
-    def _animate(self):
-        if not self._done:
-            self._reveal += 4
-            self.banner_label.configure(text=self.banner_text[:self._reveal])
-            if self._reveal >= len(self.banner_text):
-                self._done = True
-            self.root.after(40, self._animate)
-        else:
-            self._idx = (self._idx + 1) % len(GREEN_SHADES)
-            self.banner_label.configure(fg=GREEN_SHADES[self._idx])
-            self.root.after(600, self._animate)
-
     # ---------------- UI -----------------
     def setup_ui(self):
         s = ttk.Style()
@@ -776,8 +740,6 @@ class CryptonCamExp:
 
         ttk.Separator(self.root, orient="horizontal").pack(
             fill="x", padx=14, pady=4)
-
-        self.build_banner()
 
         nb = ttk.Notebook(self.root)
         nb.pack(fill="both", expand=True, padx=14, pady=6)
