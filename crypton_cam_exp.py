@@ -707,8 +707,8 @@ class CryptonCamExp:
         self.tree = ttk.Treeview(wrap, columns=cols, show="headings",
                                  height=10)
         for c, w, a in zip(cols, (170, 90, 170, 460), "wwee"):
-            self.tree.heading(c, text=c)
-            self.tree.column(c, width=w, anchor=a)
+            self.tree.heading(c, text=c, anchor=a)
+            self.tree.column(c, width=w, anchor=a, stretch=True)
         vsb = ttk.Scrollbar(wrap, orient="vertical", command=self.tree.yview)
         self.tree.configure(yscrollcommand=vsb.set)
         self.tree.pack(side="left", fill="both", expand=True)
