@@ -30,6 +30,18 @@ GERCEK ERISIM (v2 - yeni):
       * Gorusler crypton_snaps/ klasorune JPEG olarak kaydedilir ve
         otomatik olarak gorsel goruntuleyicide acilir
 
+GERCEK ISTISMAR (v3 - yeni):
+  - CVE-2021-36260 artik GERCEK RCE: komut calistirilir, cikti
+    webroot'a yazilir ve HTTP'den okunarak kanitlanir
+    ("id" ciktisi logda ve sonuclarda gorunur)
+  - CVE-2017-7921'de "Backdoor kullanici olustur" secenegi aciksa
+    kameraya admin seviyesinde KALICI hesap eklenir:
+      kullanici: crypton   sifre: Cr0ptonExp!
+    Bu hesap dogrulanir ve RTSP canli akis + snapshot icin
+    otomatik kullanilir. Kamera artik kalici olarak erisilebilir.
+  - Exploit'ten cekilen kullanici/sifre ile de RTSP ve snapshot
+    denenir (varsayilan sifrelerden bagimsiz)
+
 ⚠ UYARI: YALNIZCA KENDI aginizdaki veya izin verilen cihazlarda
   kullanin. Baskalarina ait kameralara izinsiz erisim yasal
   sorunlara yol acabilir.
