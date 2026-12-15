@@ -208,7 +208,9 @@ def detect_brand(ip, port, https=False):
     text = (body or "").lower()
     if hdrs:
         text += str(hdrs).lower()
-    if "hikvision" in text or "webcomponents" in text:
+    if "hikvision" in text or "webcomponents" in text \
+            or "loading web application" in text \
+            or "isapi/" in text:
         return "Hikvision"
     if "dahua" in text or "lechange" in text or "amcrest" in text:
         return "Dahua/Amcrest"
@@ -216,10 +218,11 @@ def detect_brand(ip, port, https=False):
         return "Axis"
     if "foscam" in text:
         return "Foscam"
-    if "hadoop" in text:
-        return "?"
     if "tp-link" in text or "tplink" in text:
         return "TP-Link"
+    if "lighttpd" in text and "openresty" not in text:
+        # Gömülü web sunucusu -> kamera olabilir ama marka belirsiz
+        return "Gömülü (muhtemel kamera)"
     return "Bilinmiyor"
 
 
@@ -322,7 +325,7 @@ class CryptonCamExp:
             ("Hedef Ağ / IP (örn: 192.168.1.0/24):", "192.168.1.0/24", "target"),
             ("HTTP Portları (virgülle):", "80,8080,81,443", "ports"),
             ("Zaman Aşımı (sn):", "2", "timeout"),
-            ("Paralel İş Sayısı:", "50", "threads"),
+            ("Paralel İş Sayısı:", "30", "threads"),
         ]
         self.entries = {}
         for i, (label, default, key) in enumerate(rows):
@@ -453,8 +456,11 @@ class CryptonCamExp:
                 q.put(str(ip))
 
             def worker():
-                while self.scanning and not q.empty():
-                    ip = q.get()
+                while self.scanning:
+                    try:
+                        ip = q.get(timeout=1.0)
+                    except queue.Empty:
+                        break
                     try:
                         for port in ports:
                             if tcp_port_open(ip, port, timeout):
