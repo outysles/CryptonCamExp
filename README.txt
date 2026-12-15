@@ -40,6 +40,10 @@ GERCEK ERISIM (v2 - yeni):
 Eksiksiz bir Python 3 kurulumu yeterlidir (harici kutuphane
 gerektirmez - sadece standart kutuphaneler kullanilir).
 
+  Kali Linux (onerilen - VLC + ffmpeg'i de kurar):
+      sudo bash install.sh
+
+  Elle calistirma:
   Windows :  python crypton_cam_exp.py
   Linux   :  python3 crypton_cam_exp.py
 
@@ -90,6 +94,9 @@ crypton_cam_results.txt dosyasina yazilir.
 
 5) SIPERFIYAT IPUCULARI
 ------------------------
+- ▶ "Canlı İzle (VLC)" butonu: Seçili kamerayı doğrudan VLC'de açar.
+  VLC kurulu değilse otomatik olarak apt ile kurar (Kali/Debian).
+  Akış URL'si yoksa önce tam test çalıştırıp erişimi kendisi sağlar.
 - Buldugunuz kameralarin web arayuzune tarayicidan girebilirsiniz:
   http://IP:PORT
 - RTSP akisini VLC ile acmak icin:
